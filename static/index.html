@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>予約モニター ダッシュボード</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --primary: #6366f1;
+  --primary-dark: #4f46e5;
+  --success: #10b981;
+  --success-bg: #d1fae5;
+  --danger: #ef4444;
+  --danger-bg: #fee2e2;
+  --warning: #f59e0b;
+  --warning-bg: #fef3c7;
+  --gray-50: #f9fafb;
+  --gray-100: #f3f4f6;
+  --gray-200: #e5e7eb;
+  --gray-300: #d1d5db;
+  --gray-400: #9ca3af;
+  --gray-500: #6b7280;
+  --gray-600: #4b5563;
+  --gray-700: #374151;
+  --gray-800: #1f2937;
+  --gray-900: #111827;
+  --radius: 12px;
+  --shadow: 0 1px 3px rgba(0,0,0,0.1), 0 1px 2px rgba(0,0,0,0.06);
+  --shadow-md: 0 4px 6px -1px rgba(0,0,0,0.1), 0 2px 4px -1px rgba(0,0,0,0.06);
+  --shadow-lg: 0 10px 15px -3px rgba(0,0,0,0.1), 0 4px 6px -2px rgba(0,0,0,0.05);
+}
+
+body {
+  font-family: 'Inter', 'Noto Sans JP', -apple-system, sans-serif;
+  background: var(--gray-50);
+  color: var(--gray-800);
+  line-height: 1.6;
+  min-height: 100vh;
+}
+
+/* Header */
+.header {
+  background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 50%, #a78bfa 100%);
+  color: white;
+  padding: 28px 32px;
+  box-shadow: var(--shadow-lg);
+}
+.header-inner {
+  max-width: 1200px;
+  margin: 0 auto;
+}
+.header h1 {
+  font-size: 1.5rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+.header-meta {
+  display: flex;
+  gap: 20px;
+  margin-top: 8px;
+  font-size: 0.85rem;
+  opacity: 0.9;
+  flex-wrap: wrap;
+}
+.header-meta span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* Container */
+.container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 24px 16px;
+}
+
+/* KPI Cards */
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 16px;
+  margin-bottom: 28px;
+}
+.kpi-card {
+  background: white;
+  border-radius: var(--radius);
+  padding: 20px 24px;
+  box-shadow: var(--shadow);
+  border-left: 4px solid var(--primary);
+  transition: transform 0.15s, box-shadow 0.15s;
+}
+.kpi-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
+}
+.kpi-card.alert { border-left-color: var(--danger); }
+.kpi-card.success { border-left-color: var(--success); }
+.kpi-label {
+  font-size: 0.78rem;
+  color: var(--gray-500);
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+.kpi-value {
+  font-size: 2rem;
+  font-weight: 700;
+  color: var(--gray-900);
+  margin-top: 4px;
+  line-height: 1.2;
+}
+.kpi-value.danger { color: var(--danger); }
+.kpi-value.success { color: var(--success); }
+
+/* Project Card */
+.project-card {
+  background: white;
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  margin-bottom: 24px;
+  overflow: hidden;
+  transition: box-shadow 0.15s;
+}
+.project-card:hover {
+  box-shadow: var(--shadow-md);
+}
+.project-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20px 24px;
+  border-bottom: 1px solid var(--gray-100);
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.project-name {
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--gray-900);
+}
+.project-rate {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.rate-bar-outer {
+  width: 120px;
+  height: 8px;
+  background: var(--gray-200);
+  border-radius: 4px;
+  overflow: hidden;
+}
+.rate-bar-inner {
+  height: 100%;
+  border-radius: 4px;
+  transition: width 0.6s ease;
+}
+.rate-text {
+  font-size: 0.9rem;
+  font-weight: 600;
+  min-width: 48px;
+  text-align: right;
+}
+
+/* Day Bar */
+.days-section {
+  padding: 16px 24px;
+  border-bottom: 1px solid var(--gray-100);
+}
+.day-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+.day-row:last-child { margin-bottom: 0; }
+.day-label {
+  min-width: 48px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--gray-700);
+}
+.day-bar-outer {
+  flex: 1;
+  height: 24px;
+  background: var(--gray-100);
+  border-radius: 6px;
+  overflow: hidden;
+  position: relative;
+}
+.day-bar-inner {
+  height: 100%;
+  border-radius: 6px;
+  transition: width 0.6s ease;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding-right: 8px;
+}
+.day-bar-text {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: white;
+  white-space: nowrap;
+}
+.day-bar-text-outside {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--gray-600);
+  margin-left: 8px;
+  white-space: nowrap;
+}
+.alert-badge {
+  background: var(--danger);
+  color: white;
+  font-size: 0.68rem;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 10px;
+  white-space: nowrap;
+}
+
+/* Heatmap */
+.heatmap-section {
+  padding: 20px 24px;
+}
+.heatmap-title {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--gray-600);
+  margin-bottom: 12px;
+}
+.heatmap-wrapper {
+  overflow-x: auto;
+}
+.heatmap-table {
+  border-collapse: collapse;
+  width: 100%;
+  min-width: 360px;
+}
+.heatmap-table th {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--gray-500);
+  padding: 6px 4px;
+  text-align: center;
+  background: var(--gray-50);
+}
+.heatmap-table td {
+  padding: 3px;
+  text-align: center;
+}
+.heatmap-table .time-label {
+  font-size: 0.75rem;
+  color: var(--gray-600);
+  font-weight: 500;
+  text-align: right;
+  padding-right: 10px;
+  white-space: nowrap;
+}
+.heatmap-cell {
+  width: 100%;
+  aspect-ratio: 1.6;
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.72rem;
+  font-weight: 600;
+  min-height: 28px;
+  transition: transform 0.1s;
+}
+.heatmap-cell:hover {
+  transform: scale(1.15);
+  z-index: 1;
+}
+.heatmap-cell.available {
+  background: #d1fae5;
+  color: #059669;
+}
+.heatmap-cell.booked {
+  background: #fee2e2;
+  color: #dc2626;
+}
+.heatmap-cell.empty {
+  background: var(--gray-100);
+  color: var(--gray-400);
+}
+
+/* Loading / Error */
+.loading {
+  text-align: center;
+  padding: 60px 20px;
+  color: var(--gray-400);
+}
+.loading-spinner {
+  width: 40px;
+  height: 40px;
+  border: 3px solid var(--gray-200);
+  border-top-color: var(--primary);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+  margin: 0 auto 16px;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.error-msg {
+  text-align: center;
+  padding: 40px 20px;
+  color: var(--danger);
+  background: var(--danger-bg);
+  border-radius: var(--radius);
+  margin: 20px 0;
+}
+
+/* Footer */
+.footer {
+  text-align: center;
+  padding: 24px;
+  color: var(--gray-400);
+  font-size: 0.78rem;
+}
+
+/* Responsive */
+@media (max-width: 640px) {
+  .header { padding: 20px 16px; }
+  .header h1 { font-size: 1.2rem; }
+  .project-header { padding: 16px; }
+  .days-section, .heatmap-section { padding: 16px; }
+  .day-row { gap: 8px; }
+  .day-label { min-width: 40px; font-size: 0.78rem; }
+  .rate-bar-outer { width: 80px; }
+  .kpi-grid { grid-template-columns: 1fr 1fr; }
+}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-inner">
+    <h1>予約モニター ダッシュボード</h1>
+    <div class="header-meta">
+      <span id="meta-generated">生成日時: ---</span>
+      <span id="meta-threshold">アラート閾値: ---</span>
+    </div>
+  </div>
+</div>
+
+<div class="container">
+  <div id="kpi-area" class="kpi-grid"></div>
+  <div id="projects-area">
+    <div class="loading">
+      <div class="loading-spinner"></div>
+      データを読み込んでいます...
+    </div>
+  </div>
+</div>
+
+<div class="footer">予約モニター Web ダッシュボード</div>
+
+<script>
+(async function() {
+  const projectsArea = document.getElementById('projects-area');
+  const kpiArea = document.getElementById('kpi-area');
+
+  try {
+    const res = await fetch('/api/status');
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const data = await res.json();
+    render(data);
+  } catch (e) {
+    projectsArea.innerHTML = `<div class="error-msg">データの取得に失敗しました: ${e.message}</div>`;
+  }
+
+  function render(data) {
+    // Header meta
+    document.getElementById('meta-generated').textContent = `生成日時: ${data.generated_at || '---'}`;
+    document.getElementById('meta-threshold').textContent = `アラート閾値: 空き率 ${data.alert_threshold_pct}% 以下`;
+
+    const projects = data.projects || {};
+    const projectNames = Object.keys(projects);
+
+    // KPI
+    let totalAlerts = 0;
+    let totalSlots = 0;
+    let totalAvailable = 0;
+    projectNames.forEach(name => {
+      const p = projects[name];
+      totalAlerts += p.overall.alert_count;
+      totalSlots += p.overall.total_slots;
+      totalAvailable += p.overall.available_slots;
+    });
+    const overallRate = totalSlots > 0 ? (totalAvailable / totalSlots * 100).toFixed(1) : 0;
+
+    kpiArea.innerHTML = `
+      <div class="kpi-card">
+        <div class="kpi-label">プロジェクト数</div>
+        <div class="kpi-value">${projectNames.length}</div>
+      </div>
+      <div class="kpi-card alert">
+        <div class="kpi-label">アラート日数</div>
+        <div class="kpi-value ${totalAlerts > 0 ? 'danger' : ''}">${totalAlerts}</div>
+      </div>
+      <div class="kpi-card success">
+        <div class="kpi-label">全体空き率</div>
+        <div class="kpi-value ${parseFloat(overallRate) >= 80 ? 'success' : parseFloat(overallRate) < 70 ? 'danger' : ''}">${overallRate}%</div>
+      </div>
+    `;
+
+    // Projects
+    if (projectNames.length === 0) {
+      projectsArea.innerHTML = '<div class="loading">プロジェクトデータがありません</div>';
+      return;
+    }
+
+    projectsArea.innerHTML = '';
+    projectNames.forEach(name => renderProject(name, projects[name]));
+  }
+
+  async function renderProject(name, proj) {
+    const card = document.createElement('div');
+    card.className = 'project-card';
+
+    const rate = proj.overall.availability_rate;
+    const barColor = rateColor(rate);
+
+    // Header
+    let html = `
+      <div class="project-header">
+        <div class="project-name">${esc(name)}</div>
+        <div class="project-rate">
+          <div class="rate-bar-outer">
+            <div class="rate-bar-inner" style="width:${rate}%;background:${barColor}"></div>
+          </div>
+          <div class="rate-text" style="color:${barColor}">${rate}%</div>
+        </div>
+      </div>
+    `;
+
+    // Day bars
+    const days = proj.days || {};
+    const dayNames = Object.keys(days);
+    html += '<div class="days-section">';
+    dayNames.forEach(day => {
+      const d = days[day];
+      const r = d.availability_rate;
+      const bc = rateColor(r);
+      const showInside = r >= 25;
+      html += `
+        <div class="day-row">
+          <div class="day-label">${esc(day)}</div>
+          <div class="day-bar-outer">
+            <div class="day-bar-inner" style="width:${r}%;background:${bc}">
+              ${showInside ? `<span class="day-bar-text">${r}%</span>` : ''}
+            </div>
+          </div>
+          ${!showInside ? `<span class="day-bar-text-outside">${r}%</span>` : ''}
+          ${d.alert ? '<span class="alert-badge">ALERT</span>' : ''}
+        </div>
+      `;
+    });
+    html += '</div>';
+
+    // Heatmap placeholder
+    html += `<div class="heatmap-section" id="heatmap-${esc(name)}">
+      <div class="heatmap-title">時間帯別 空き状況</div>
+      <div class="loading" style="padding:20px"><div class="loading-spinner"></div></div>
+    </div>`;
+
+    card.innerHTML = html;
+    projectsArea.appendChild(card);
+
+    // Fetch project detail for heatmap
+    try {
+      const res = await fetch(`/api/project/${encodeURIComponent(name)}`);
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const detail = await res.json();
+      renderHeatmap(name, detail);
+    } catch (e) {
+      const section = document.getElementById(`heatmap-${name}`);
+      if (section) {
+        section.querySelector('.loading').innerHTML =
+          `<span style="color:var(--gray-400);font-size:0.85rem">時間帯データを取得できませんでした</span>`;
+      }
+    }
+  }
+
+  function renderHeatmap(name, detail) {
+    const section = document.getElementById(`heatmap-${name}`);
+    if (!section) return;
+
+    const schedule = detail.schedule || {};
+    const dayNames = Object.keys(schedule);
+    if (dayNames.length === 0) {
+      section.querySelector('.loading').innerHTML =
+        '<span style="color:var(--gray-400);font-size:0.85rem">時間帯データなし</span>';
+      return;
+    }
+
+    // Collect all time slots
+    const timeSet = new Set();
+    dayNames.forEach(day => {
+      Object.keys(schedule[day]).forEach(t => timeSet.add(t));
+    });
+    const times = Array.from(timeSet).sort();
+
+    let tableHtml = '<div class="heatmap-wrapper"><table class="heatmap-table"><thead><tr><th></th>';
+    dayNames.forEach(d => { tableHtml += `<th>${esc(d)}</th>`; });
+    tableHtml += '</tr></thead><tbody>';
+
+    times.forEach(time => {
+      tableHtml += `<tr><td class="time-label">${esc(time)}</td>`;
+      dayNames.forEach(day => {
+        const val = (schedule[day] || {})[time];
+        let cls = 'empty';
+        let label = '-';
+        if (val === '\u25CB') { cls = 'available'; label = '\u25CB'; }
+        else if (val === '\u00D7' || val === '\u2715' || val === '\u2716') { cls = 'booked'; label = '\u00D7'; }
+        tableHtml += `<td><div class="heatmap-cell ${cls}">${label}</div></td>`;
+      });
+      tableHtml += '</tr>';
+    });
+
+    tableHtml += '</tbody></table></div>';
+
+    section.innerHTML = `<div class="heatmap-title">時間帯別 空き状況</div>${tableHtml}`;
+  }
+
+  function rateColor(rate) {
+    if (rate >= 80) return '#10b981';
+    if (rate >= 60) return '#f59e0b';
+    return '#ef4444';
+  }
+
+  function esc(str) {
+    const d = document.createElement('div');
+    d.textContent = str;
+    return d.innerHTML;
+  }
+})();
+</script>
+</body>
+</html>

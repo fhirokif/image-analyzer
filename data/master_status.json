@@ -1,0 +1,57 @@
+{
+  "generated_at": "2026-03-27T12:55:48",
+  "alert_threshold_pct": 70.0,
+  "projects": {
+    "ProjectA": {
+      "source_file": "ProjectA_20260318.json",
+      "date_range_start": "2026-03-18",
+      "days": {
+        "木/19": {
+          "total_slots": 13,
+          "available_slots": 13,
+          "availability_rate": 100.0,
+          "alert": false
+        },
+        "金/20": {
+          "total_slots": 13,
+          "available_slots": 8,
+          "availability_rate": 61.5,
+          "alert": true
+        },
+        "土/21": {
+          "total_slots": 13,
+          "available_slots": 13,
+          "availability_rate": 100.0,
+          "alert": false
+        },
+        "日/22": {
+          "total_slots": 13,
+          "available_slots": 13,
+          "availability_rate": 100.0,
+          "alert": false
+        },
+        "月/23": {
+          "total_slots": 13,
+          "available_slots": 10,
+          "availability_rate": 76.9,
+          "alert": false
+        },
+        "火/24": {
+          "total_slots": 13,
+          "available_slots": 13,
+          "availability_rate": 100.0,
+          "alert": false
+        }
+      },
+      "overall": {
+        "total_slots": 78,
+        "available_slots": 70,
+        "availability_rate": 89.7,
+        "alert_days": [
+          "金/20"
+        ],
+        "alert_count": 1
+      }
+    }
+  }
+}
