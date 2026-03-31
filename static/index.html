@@ -475,9 +475,11 @@ body {
     card.innerHTML = html;
     projectsArea.appendChild(card);
 
-    // Fetch project detail for heatmap
+    // Fetch project detail for heatmap via source_file
     try {
-      const res = await fetch(`/api/project/${encodeURIComponent(name)}`);
+      const sourceFile = proj.source_file;
+      if (!sourceFile) throw new Error('no source_file');
+      const res = await fetch(`/api/detail/${encodeURIComponent(sourceFile)}`);
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const detail = await res.json();
       renderHeatmap(name, detail);

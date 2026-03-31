@@ -3,3 +3,6 @@ __pycache__/
 .env
 venv/
 .venv/
+session/
+data/debug_*.png
+data/raw_api_response.json

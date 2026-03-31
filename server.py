@@ -27,6 +27,9 @@ class Handler(SimpleHTTPRequestHandler):
         elif path.startswith("/api/project/"):
             project_name = path.split("/api/project/")[1]
             self._serve_project(project_name)
+        elif path.startswith("/api/detail/"):
+            filename = path.split("/api/detail/")[1]
+            self._serve_detail(filename)
         else:
             # 静的ファイルのフォールバック
             file_path = os.path.join(STATIC_DIR, path.lstrip("/"))
@@ -34,6 +37,16 @@ class Handler(SimpleHTTPRequestHandler):
                 self._serve_file(file_path)
             else:
                 self.send_error(404, "Not Found")
+
+    def _serve_detail(self, filename):
+        """source_file名で直接ファイルを返す"""
+        from urllib.parse import unquote
+        filename = unquote(filename)
+        filepath = os.path.join(DATA_DIR, filename)
+        if not os.path.isfile(filepath):
+            self.send_error(404, f"File not found: {filename}")
+            return
+        self._serve_json_file(filepath)
 
     def _serve_project(self, project_name):
         # data/<project_name>_*.json を探す
