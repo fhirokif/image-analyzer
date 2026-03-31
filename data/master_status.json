@@ -1,7 +1,84 @@
 {
-  "generated_at": "2026-03-31T11:11:43",
+  "generated_at": "2026-03-31T11:58:21",
   "alert_threshold_pct": 70.0,
   "projects": {
+    "YouVoice Academy審査面談【L1】": {
+      "source_file": "YouVoice_Academy審査面談【L1】_20260331.json",
+      "date_range_start": "2026-03-31",
+      "date_range_end": "2026-04-07",
+      "days": {
+        "3/31(火)": {
+          "date": "2026-03-31",
+          "total_slots": 26,
+          "available_slots": 0,
+          "availability_rate": 0.0,
+          "alert": true
+        },
+        "4/1(水)": {
+          "date": "2026-04-01",
+          "total_slots": 26,
+          "available_slots": 0,
+          "availability_rate": 0.0,
+          "alert": true
+        },
+        "4/2(木)": {
+          "date": "2026-04-02",
+          "total_slots": 26,
+          "available_slots": 2,
+          "availability_rate": 7.7,
+          "alert": true
+        },
+        "4/3(金)": {
+          "date": "2026-04-03",
+          "total_slots": 26,
+          "available_slots": 0,
+          "availability_rate": 0.0,
+          "alert": true
+        },
+        "4/4(土)": {
+          "date": "2026-04-04",
+          "total_slots": 26,
+          "available_slots": 1,
+          "availability_rate": 3.8,
+          "alert": true
+        },
+        "4/5(日)": {
+          "date": "2026-04-05",
+          "total_slots": 26,
+          "available_slots": 3,
+          "availability_rate": 11.5,
+          "alert": true
+        },
+        "4/6(月)": {
+          "date": "2026-04-06",
+          "total_slots": 26,
+          "available_slots": 19,
+          "availability_rate": 73.1,
+          "alert": false
+        },
+        "4/7(火)": {
+          "date": "2026-04-07",
+          "total_slots": 26,
+          "available_slots": 26,
+          "availability_rate": 100.0,
+          "alert": false
+        }
+      },
+      "overall": {
+        "total_slots": 208,
+        "available_slots": 51,
+        "availability_rate": 24.5,
+        "alert_days": [
+          "3/31(火)",
+          "4/1(水)",
+          "4/2(木)",
+          "4/3(金)",
+          "4/4(土)",
+          "4/5(日)"
+        ],
+        "alert_count": 6
+      }
+    },
     "YouVoice Academy審査面談【L2】": {
       "source_file": "YouVoice_Academy審査面談【L2】_20260331.json",
       "date_range_start": "2026-03-31",
@@ -10,8 +87,8 @@
         "3/31(火)": {
           "date": "2026-03-31",
           "total_slots": 26,
-          "available_slots": 8,
-          "availability_rate": 30.8,
+          "available_slots": 7,
+          "availability_rate": 26.9,
           "alert": true
         },
         "4/1(水)": {
@@ -66,13 +143,156 @@
       },
       "overall": {
         "total_slots": 208,
-        "available_slots": 136,
-        "availability_rate": 65.4,
+        "available_slots": 135,
+        "availability_rate": 64.9,
         "alert_days": [
           "3/31(火)",
           "4/1(水)",
           "4/2(木)",
           "4/3(金)"
+        ],
+        "alert_count": 4
+      }
+    },
+    "YouVoice Academy審査面談【L3】": {
+      "source_file": "YouVoice_Academy審査面談【L3】_20260331.json",
+      "date_range_start": "2026-03-31",
+      "date_range_end": "2026-04-07",
+      "days": {
+        "3/31(火)": {
+          "date": "2026-03-31",
+          "total_slots": 26,
+          "available_slots": 7,
+          "availability_rate": 26.9,
+          "alert": true
+        },
+        "4/1(水)": {
+          "date": "2026-04-01",
+          "total_slots": 26,
+          "available_slots": 0,
+          "availability_rate": 0.0,
+          "alert": true
+        },
+        "4/2(木)": {
+          "date": "2026-04-02",
+          "total_slots": 26,
+          "available_slots": 14,
+          "availability_rate": 53.8,
+          "alert": true
+        },
+        "4/3(金)": {
+          "date": "2026-04-03",
+          "total_slots": 26,
+          "available_slots": 16,
+          "availability_rate": 61.5,
+          "alert": true
+        },
+        "4/4(土)": {
+          "date": "2026-04-04",
+          "total_slots": 26,
+          "available_slots": 22,
+          "availability_rate": 84.6,
+          "alert": false
+        },
+        "4/5(日)": {
+          "date": "2026-04-05",
+          "total_slots": 26,
+          "available_slots": 23,
+          "availability_rate": 88.5,
+          "alert": false
+        },
+        "4/6(月)": {
+          "date": "2026-04-06",
+          "total_slots": 26,
+          "available_slots": 26,
+          "availability_rate": 100.0,
+          "alert": false
+        },
+        "4/7(火)": {
+          "date": "2026-04-07",
+          "total_slots": 26,
+          "available_slots": 26,
+          "availability_rate": 100.0,
+          "alert": false
+        }
+      },
+      "overall": {
+        "total_slots": 208,
+        "available_slots": 134,
+        "availability_rate": 64.4,
+        "alert_days": [
+          "3/31(火)",
+          "4/1(水)",
+          "4/2(木)",
+          "4/3(金)"
+        ],
+        "alert_count": 4
+      }
+    },
+    "アーティストストーリーラボ審査面談": {
+      "source_file": "アーティストストーリーラボ審査面談_20260401.json",
+      "date_range_start": "2026-04-01",
+      "date_range_end": "2026-04-07",
+      "days": {
+        "4/1(水)": {
+          "date": "2026-04-01",
+          "total_slots": 26,
+          "available_slots": 0,
+          "availability_rate": 0.0,
+          "alert": true
+        },
+        "4/2(木)": {
+          "date": "2026-04-02",
+          "total_slots": 26,
+          "available_slots": 9,
+          "availability_rate": 34.6,
+          "alert": true
+        },
+        "4/3(金)": {
+          "date": "2026-04-03",
+          "total_slots": 26,
+          "available_slots": 8,
+          "availability_rate": 30.8,
+          "alert": true
+        },
+        "4/4(土)": {
+          "date": "2026-04-04",
+          "total_slots": 26,
+          "available_slots": 14,
+          "availability_rate": 53.8,
+          "alert": true
+        },
+        "4/5(日)": {
+          "date": "2026-04-05",
+          "total_slots": 26,
+          "available_slots": 19,
+          "availability_rate": 73.1,
+          "alert": false
+        },
+        "4/6(月)": {
+          "date": "2026-04-06",
+          "total_slots": 26,
+          "available_slots": 26,
+          "availability_rate": 100.0,
+          "alert": false
+        },
+        "4/7(火)": {
+          "date": "2026-04-07",
+          "total_slots": 26,
+          "available_slots": 26,
+          "availability_rate": 100.0,
+          "alert": false
+        }
+      },
+      "overall": {
+        "total_slots": 182,
+        "available_slots": 102,
+        "availability_rate": 56.0,
+        "alert_days": [
+          "4/1(水)",
+          "4/2(木)",
+          "4/3(金)",
+          "4/4(土)"
         ],
         "alert_count": 4
       }

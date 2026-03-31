@@ -122,7 +122,7 @@ body {
   background: white;
   border-radius: var(--radius);
   box-shadow: var(--shadow);
-  margin-bottom: 24px;
+  margin-bottom: 16px;
   overflow: hidden;
   transition: box-shadow 0.15s;
 }
@@ -133,23 +133,48 @@ body {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 20px 24px;
-  border-bottom: 1px solid var(--gray-100);
+  padding: 18px 24px;
+  cursor: pointer;
+  user-select: none;
   flex-wrap: wrap;
   gap: 12px;
+  transition: background 0.15s;
 }
-.project-name {
-  font-size: 1.15rem;
-  font-weight: 700;
-  color: var(--gray-900);
+.project-header:hover {
+  background: var(--gray-50);
 }
-.project-rate {
+.project-header-left {
   display: flex;
   align-items: center;
   gap: 12px;
 }
+.project-chevron {
+  width: 20px;
+  height: 20px;
+  color: var(--gray-400);
+  transition: transform 0.25s ease;
+  flex-shrink: 0;
+}
+.project-card.open .project-chevron {
+  transform: rotate(90deg);
+}
+.project-name {
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--gray-900);
+}
+.project-header-right {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.project-rate {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
 .rate-bar-outer {
-  width: 120px;
+  width: 100px;
   height: 8px;
   background: var(--gray-200);
   border-radius: 4px;
@@ -166,10 +191,36 @@ body {
   min-width: 48px;
   text-align: right;
 }
+.project-alert-count {
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 3px 10px;
+  border-radius: 10px;
+  white-space: nowrap;
+}
+.project-alert-count.has-alert {
+  background: var(--danger-bg);
+  color: var(--danger);
+}
+.project-alert-count.no-alert {
+  background: var(--success-bg);
+  color: var(--success);
+}
+
+/* Collapsible body */
+.project-body {
+  max-height: 0;
+  overflow: hidden;
+  transition: max-height 0.35s ease;
+}
+.project-card.open .project-body {
+  max-height: 3000px;
+}
 
 /* Day Bar */
 .days-section {
   padding: 16px 24px;
+  border-top: 1px solid var(--gray-100);
   border-bottom: 1px solid var(--gray-100);
 }
 .day-row {
@@ -180,7 +231,7 @@ body {
 }
 .day-row:last-child { margin-bottom: 0; }
 .day-label {
-  min-width: 48px;
+  min-width: 64px;
   font-size: 0.85rem;
   font-weight: 600;
   color: var(--gray-700);
@@ -330,12 +381,13 @@ body {
 @media (max-width: 640px) {
   .header { padding: 20px 16px; }
   .header h1 { font-size: 1.2rem; }
-  .project-header { padding: 16px; }
+  .project-header { padding: 14px 16px; }
   .days-section, .heatmap-section { padding: 16px; }
   .day-row { gap: 8px; }
-  .day-label { min-width: 40px; font-size: 0.78rem; }
-  .rate-bar-outer { width: 80px; }
+  .day-label { min-width: 52px; font-size: 0.78rem; }
+  .rate-bar-outer { width: 70px; }
   .kpi-grid { grid-template-columns: 1fr 1fr; }
+  .project-name { font-size: 0.95rem; }
 }
 </style>
 </head>
@@ -367,6 +419,7 @@ body {
 (async function() {
   const projectsArea = document.getElementById('projects-area');
   const kpiArea = document.getElementById('kpi-area');
+  const detailCache = {};
 
   try {
     const res = await fetch('/api/status');
@@ -378,7 +431,6 @@ body {
   }
 
   function render(data) {
-    // Header meta
     document.getElementById('meta-generated').textContent = `生成日時: ${data.generated_at || '---'}`;
     document.getElementById('meta-threshold').textContent = `アラート閾値: 空き率 ${data.alert_threshold_pct}% 以下`;
 
@@ -386,9 +438,7 @@ body {
     const projectNames = Object.keys(projects);
 
     // KPI
-    let totalAlerts = 0;
-    let totalSlots = 0;
-    let totalAvailable = 0;
+    let totalAlerts = 0, totalSlots = 0, totalAvailable = 0;
     projectNames.forEach(name => {
       const p = projects[name];
       totalAlerts += p.overall.alert_count;
@@ -412,7 +462,6 @@ body {
       </div>
     `;
 
-    // Projects
     if (projectNames.length === 0) {
       projectsArea.innerHTML = '<div class="loading">プロジェクトデータがありません</div>';
       return;
@@ -422,25 +471,40 @@ body {
     projectNames.forEach(name => renderProject(name, projects[name]));
   }
 
-  async function renderProject(name, proj) {
+  function renderProject(name, proj) {
     const card = document.createElement('div');
     card.className = 'project-card';
 
     const rate = proj.overall.availability_rate;
     const barColor = rateColor(rate);
+    const alertCount = proj.overall.alert_count;
+    const cardId = 'proj-' + btoa(unescape(encodeURIComponent(name))).replace(/[^a-zA-Z0-9]/g, '');
 
-    // Header
+    // Header (always visible, clickable)
     let html = `
-      <div class="project-header">
-        <div class="project-name">${esc(name)}</div>
-        <div class="project-rate">
-          <div class="rate-bar-outer">
-            <div class="rate-bar-inner" style="width:${rate}%;background:${barColor}"></div>
+      <div class="project-header" onclick="toggleProject('${cardId}')">
+        <div class="project-header-left">
+          <svg class="project-chevron" viewBox="0 0 20 20" fill="currentColor">
+            <path fill-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clip-rule="evenodd"/>
+          </svg>
+          <div class="project-name">${esc(name)}</div>
+        </div>
+        <div class="project-header-right">
+          <span class="project-alert-count ${alertCount > 0 ? 'has-alert' : 'no-alert'}">
+            ${alertCount > 0 ? alertCount + '日 ALERT' : 'OK'}
+          </span>
+          <div class="project-rate">
+            <div class="rate-bar-outer">
+              <div class="rate-bar-inner" style="width:${rate}%;background:${barColor}"></div>
+            </div>
+            <div class="rate-text" style="color:${barColor}">${rate}%</div>
           </div>
-          <div class="rate-text" style="color:${barColor}">${rate}%</div>
         </div>
       </div>
     `;
+
+    // Collapsible body
+    html += `<div class="project-body" id="body-${cardId}">`;
 
     // Day bars
     const days = proj.days || {};
@@ -467,44 +531,62 @@ body {
     html += '</div>';
 
     // Heatmap placeholder
-    html += `<div class="heatmap-section" id="heatmap-${esc(name)}">
+    html += `<div class="heatmap-section" id="heatmap-${cardId}">
       <div class="heatmap-title">時間帯別 空き状況</div>
-      <div class="loading" style="padding:20px"><div class="loading-spinner"></div></div>
+      <div class="heatmap-loading" style="text-align:center;padding:20px;color:var(--gray-400);font-size:0.85rem">クリックで読み込み</div>
     </div>`;
 
-    card.innerHTML = html;
-    projectsArea.appendChild(card);
+    html += '</div>'; // end project-body
 
-    // Fetch project detail for heatmap via source_file
-    try {
-      const sourceFile = proj.source_file;
-      if (!sourceFile) throw new Error('no source_file');
-      const res = await fetch(`/api/detail/${encodeURIComponent(sourceFile)}`);
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const detail = await res.json();
-      renderHeatmap(name, detail);
-    } catch (e) {
-      const section = document.getElementById(`heatmap-${name}`);
-      if (section) {
-        section.querySelector('.loading').innerHTML =
-          `<span style="color:var(--gray-400);font-size:0.85rem">時間帯データを取得できませんでした</span>`;
-      }
-    }
+    card.id = cardId;
+    card.innerHTML = html;
+    card.dataset.sourceFile = proj.source_file || '';
+    card.dataset.loaded = 'false';
+    projectsArea.appendChild(card);
   }
 
-  function renderHeatmap(name, detail) {
-    const section = document.getElementById(`heatmap-${name}`);
+  // Toggle accordion
+  window.toggleProject = async function(cardId) {
+    const card = document.getElementById(cardId);
+    if (!card) return;
+    const isOpen = card.classList.toggle('open');
+
+    // Lazy load heatmap on first open
+    if (isOpen && card.dataset.loaded === 'false') {
+      card.dataset.loaded = 'true';
+      const sourceFile = card.dataset.sourceFile;
+      const heatmapEl = document.getElementById('heatmap-' + cardId);
+      if (!sourceFile || !heatmapEl) return;
+
+      const loadingEl = heatmapEl.querySelector('.heatmap-loading');
+      if (loadingEl) loadingEl.innerHTML = '<div class="loading-spinner" style="width:24px;height:24px;border-width:2px;margin:0 auto"></div>';
+
+      try {
+        let detail = detailCache[sourceFile];
+        if (!detail) {
+          const res = await fetch(`/api/detail/${encodeURIComponent(sourceFile)}`);
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          detail = await res.json();
+          detailCache[sourceFile] = detail;
+        }
+        renderHeatmap(cardId, detail);
+      } catch (e) {
+        if (loadingEl) loadingEl.textContent = '時間帯データを取得できませんでした';
+      }
+    }
+  };
+
+  function renderHeatmap(cardId, detail) {
+    const section = document.getElementById('heatmap-' + cardId);
     if (!section) return;
 
     const schedule = detail.schedule || {};
     const dayNames = Object.keys(schedule);
     if (dayNames.length === 0) {
-      section.querySelector('.loading').innerHTML =
-        '<span style="color:var(--gray-400);font-size:0.85rem">時間帯データなし</span>';
+      section.querySelector('.heatmap-loading').textContent = '時間帯データなし';
       return;
     }
 
-    // Collect all time slots
     const timeSet = new Set();
     dayNames.forEach(day => {
       Object.keys(schedule[day]).forEach(t => timeSet.add(t));
@@ -519,8 +601,7 @@ body {
       tableHtml += `<tr><td class="time-label">${esc(time)}</td>`;
       dayNames.forEach(day => {
         const val = (schedule[day] || {})[time];
-        let cls = 'empty';
-        let label = '-';
+        let cls = 'empty', label = '-';
         if (val === '\u25CB') { cls = 'available'; label = '\u25CB'; }
         else if (val === '\u00D7' || val === '\u2715' || val === '\u2716') { cls = 'booked'; label = '\u00D7'; }
         tableHtml += `<td><div class="heatmap-cell ${cls}">${label}</div></td>`;
@@ -529,7 +610,6 @@ body {
     });
 
     tableHtml += '</tbody></table></div>';
-
     section.innerHTML = `<div class="heatmap-title">時間帯別 空き状況</div>${tableHtml}`;
   }
 
